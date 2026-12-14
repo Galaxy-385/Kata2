@@ -17,17 +17,23 @@ public class Main {
         try {
             EmployeeSource source = createSource(sourceArgument);
             EmployeeLoader loader = new TsvEmployeeLoader();
+
+            EmployeeSummaryCalculator calculator =
+                    new EmployeeSummaryCalculator();
+
             EmployeeSummaryWriter writer = new EmployeeSummaryWriter();
 
             try (InputStream input = source.open()) {
                 var employees = loader.load(input);
 
+                EmployeeSummary summary = calculator.calculate(employees);
+
                 if (destination.equals("-")) {
-                    writer.write(employees, System.out);
+                    writer.write(summary, System.out);
                 } else {
                     try (OutputStream output =
                                  new FileOutputStream(destination)) {
-                        writer.write(employees, output);
+                        writer.write(summary, output);
                     }
                 }
             }
@@ -45,5 +51,4 @@ public class Main {
 
         return new FileEmployeeSource(source);
     }
-
 }
