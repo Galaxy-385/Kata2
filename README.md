@@ -125,4 +125,4 @@ The video should explain the use of `InputStream` and `OutputStream`, the transf
 
 ## Repository
 
-Public repository: https://github.com/Galaxy-385/Kata2
+Public repository: https://youtu.be/ha6qb0bAKgw
