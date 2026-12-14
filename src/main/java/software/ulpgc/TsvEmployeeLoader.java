@@ -30,20 +30,32 @@ public class TsvEmployeeLoader implements EmployeeLoader {
             String[] columns = line.split("\t", -1);
 
             try {
-                if (columns.length < 6 || columns[0].isBlank()) {
+                if (columns.length < 6) {
                     throw new IllegalArgumentException(
-                            "Faltan columnas o el nombre está vacío.");
+                            "Missing required columns.");
                 }
 
-                employees.add(new Employee(
-                        columns[0].trim(),
-                        Gender.from(columns[5])
-                ));
+                String name = columns[0].trim();
+
+                if (name.isBlank()) {
+                    throw new IllegalArgumentException(
+                            "Employee name is empty.");
+                }
+
+                Gender gender = Gender.from(columns[5]);
+
+                if (gender == Gender.Unknown) {
+                    System.err.println(
+                            "Warning: line " + lineNumber
+                                    + " has an empty gender; assigned Unknown.");
+                }
+
+                employees.add(new Employee(name, gender));
 
             } catch (IllegalArgumentException e) {
-                throw new IOException(
-                        "Fila inválida en la línea " + lineNumber
-                                + ": " + e.getMessage(), e);
+                System.err.println(
+                        "Warning: skipping invalid line " + lineNumber
+                                + ": " + e.getMessage());
             }
         }
 

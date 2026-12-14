@@ -2,7 +2,7 @@ package software.ulpgc;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URL;
+import java.net.URI;
 
 public class UrlEmployeeSource implements EmployeeSource {
 
@@ -14,6 +14,6 @@ public class UrlEmployeeSource implements EmployeeSource {
 
     @Override
     public InputStream open() throws IOException {
-        return new URL(url).openStream();
+        return URI.create(url).toURL().openStream();
     }
 }
