@@ -1,160 +1,247 @@
-# Kata 3 - CSV to JSON Data Transformation
+# Kata 2 — Input and Output in Java
 
-## Description
+## Project Overview
 
-This project reads video game information from a CSV file, validates the input data, converts valid records into domain objects and generates a JSON representation of the resulting dataset.
+This project implements an employee data processing application in Java using `InputStream` and `OutputStream`.
 
-The application is developed in Java and follows the Ports and Adapters architectural approach, separating the domain model, application interfaces and external implementations.
+The application reads employee information from different input sources, transforms the data into domain objects, calculates the number of employees by gender, and writes the results to different output destinations.
+
+The implementation follows a modular design that separates data access, data loading, summary calculation, and output responsibilities.
+
+## Objectives
+
+- Read tabular data using `InputStream`.
+- Write results using `OutputStream`.
+- Support multiple input sources.
+- Support multiple output destinations.
+- Transform input rows into domain entities.
+- Separate data loading, calculation, and writing responsibilities.
+- Handle invalid data and input errors without unnecessarily interrupting the entire process.
 
 ## Technologies
 
-- Java 25
+- Java 27
 - Maven
-- Gson 2.15.0
+- IntelliJ IDEA
+- Git and GitHub
 
 ## Project Structure
 
+The application is located in `src/main/java/software/ulpgc/`.
+
 ```text
 src/
-├── main/
-│   ├── java/
-│   │   └── software/ulpgc/kata3/
-│   │       ├── Main.java
-│   │       ├── adapters/
-│   │       │   ├── CsvGameReader.java
-│   │       │   └── GsonJsonWriter.java
-│   │       ├── domain/
-│   │       │   └── model/
-│   │       │       ├── Game.java
-│   │       │       └── GameDataset.java
-│   │       └── ports/
-│   │           ├── GameReader.java
-│   │           └── JsonWriter.java
-│   └── resources/
-│       ├── games.csv
-│       └── expected-games.json
-└── test/
+└── main/
+    └── java/
+        └── software/
+            └── ulpgc/
+                ├── Employee.java
+                ├── Gender.java
+                ├── EmployeeLoader.java
+                ├── TsvEmployeeLoader.java
+                ├── EmployeeSource.java
+                ├── FileEmployeeSource.java
+                ├── UrlEmployeeSource.java
+                ├── EmployeeSummary.java
+                ├── EmployeeSummaryCalculator.java
+                ├── EmployeeSummaryWriter.java
+                └── Main.java
 ```
 
-## Architecture
+### Main Components
 
-The project separates responsibilities into three main parts.
+| Class | Responsibility |
+|---|---|
+| `Employee` | Represents an employee through their name and gender. |
+| `Gender` | Defines the supported gender values: `Male`, `Female`, and `Unknown`. |
+| `EmployeeLoader` | Defines the interface for loading employees from an `InputStream`. |
+| `TsvEmployeeLoader` | Reads TSV data and converts valid rows into employee objects. |
+| `EmployeeSource` | Defines the interface for opening an input source. |
+| `FileEmployeeSource` | Reads employee data from a local file. |
+| `UrlEmployeeSource` | Reads employee data from a URL. |
+| `EmployeeSummary` | Represents the calculated employee counts. |
+| `EmployeeSummaryCalculator` | Calculates the number of employees for each gender. |
+| `EmployeeSummaryWriter` | Writes the calculated summary to an `OutputStream`. |
+| `Main` | Coordinates the application components and selects the input source and output destination. |
 
-### Domain
+## Input Format
 
-Contains the application's data models:
+The application expects a TSV (Tab-Separated Values) file.
 
-- **Game:** Represents a video game with its title, platform, release year and genre.
-- **GameDataset:** Represents the complete dataset, including its source, the total number of valid games and the list of games.
+- The first row contains the column headers.
+- Columns are separated by tab characters.
+- The employee name is read from the first column.
+- The employee gender is read from the sixth column.
 
-### Ports
+Empty lines are ignored.
 
-Define the interfaces that establish how the application interacts with its input and output:
+Rows with missing required columns, empty employee names, or unsupported gender values are skipped with a warning.
 
-- **GameReader:** Defines the contract for reading data and creating a GameDataset.
-- **JsonWriter:** Defines the contract for converting a GameDataset into a JSON string.
+If the gender field is empty, the employee is assigned the `Unknown` gender instead of being discarded.
 
-These interfaces keep the application independent of the specific technologies used to read and write data.
+## Compilation
 
-### Adapters
+A compatible JDK and Maven installation are required.
 
-Provide the concrete implementations of the ports:
+From the project root directory, execute:
 
-- **CsvGameReader:** Reads the CSV file, validates its header and records, and converts valid rows into Game objects.
-- **GsonJsonWriter:** Uses the Gson library to serialize the dataset into formatted JSON.
-
-### Main
-
-The Main class connects the reader and writer, loads the CSV resource, executes the transformation and prints the resulting JSON.
-
-## Data Processing
-
-The application follows these steps:
-
-1. Loads the `games.csv` resource.
-2. Reads and validates the CSV header.
-3. Processes each row, checking that it contains exactly four fields.
-4. Rejects rows containing empty fields or a year that cannot be parsed as an integer.
-5. Converts valid rows into Game objects.
-6. Creates a GameDataset with the valid records.
-7. Serializes the dataset into JSON using Gson.
-8. Prints the resulting JSON to the console.
-
-Invalid rows are ignored during processing and are not included in the resulting dataset.
-
-## Input Data
-
-The input file is located at:
-
-`src/main/resources/games.csv`
-
-It contains information about six video games.
-
-Example:
-
-```csv
-title,platform,year,genre
-Minecraft,PC,2011,Sandbox
-Super Mario Odyssey,Switch,2017,Platform
-The Witcher 3,PC,2015,RPG
+```bash
+mvn clean compile
 ```
 
-Each record contains four fields:
+## Execution
 
-- `title`: Name of the video game.
-- `platform`: Platform on which the game is available.
-- `year`: Release year.
-- `genre`: Video game genre.
+The application accepts two optional arguments:
 
-## Expected Output
+1. Input source.
+2. Output destination.
 
-The application generates a JSON object containing:
+### Default execution
 
-- `source`: Name of the input file.
-- `totalGames`: Number of valid records.
-- `games`: List of the processed video games.
+If no arguments are provided, the application reads data from the configured URL and prints the summary to the console.
 
-The expected JSON output is available in:
+```bash
+java -cp target/classes software.ulpgc.Main
+```
 
-`src/main/resources/expected-games.json`
+### Read from a local file
 
-The file contains the expected result for the six records included in the CSV input.
+```bash
+java -cp target/classes software.ulpgc.Main employees.tsv
+```
 
-## Requirements
+### Read from a URL
 
-- JDK 25
-- Maven
+```bash
+java -cp target/classes software.ulpgc.Main "https://example.com/employees.tsv"
+```
 
-Gson is automatically managed through the Maven dependency configuration.
+### Write the summary to a file
 
-## How to Run
+```bash
+java -cp target/classes software.ulpgc.Main employees.tsv summary.txt
+```
 
-1. Clone the repository:
+The output destination can also be the console by using `-`:
 
-   `git clone https://github.com/Galaxy-385/Kata3.git`
+```bash
+java -cp target/classes software.ulpgc.Main employees.tsv -
+```
 
-2. Open the project in IntelliJ IDEA.
+The application supports both local files and URLs as input sources, and the console and local files as output destinations.
 
-3. Configure JDK 25 as the project SDK.
+## Example Output
 
-4. Build the project using Maven:
+```text
+Male: 16
+Female: 8
+Unknown: 1
+```
 
-   `mvn clean package`
+The values shown are illustrative. The actual counts depend on the input data.
 
-5. Run the `Main` class from IntelliJ IDEA.
+## Architecture and Design
 
-The generated JSON will be displayed in the console.
+The application separates its responsibilities into different components.
 
-## Development Iterations
+### Input Source
 
-The project was developed incrementally:
+The `EmployeeSource` interface abstracts the origin of the data.
 
-1. **Domain model:** Creation of the Game and GameDataset records.
-2. **Ports:** Definition of the GameReader and JsonWriter interfaces.
-3. **CSV adapter:** Implementation of CSV reading, validation and conversion into domain objects.
-4. **JSON adapter:** Implementation of JSON serialization using Gson.
-5. **Application integration:** Connection of the components through the Main class.
+Its implementations are:
 
-## Video Demonstration
+- `FileEmployeeSource`, which opens a local file.
+- `UrlEmployeeSource`, which opens a remote resource using a URI.
 
-[Watch the project demonstration](https://youtu.be/Kvsi4iJ1zck)
+This allows the input source to change without modifying the loading or processing logic.
+
+### Data Loading
+
+The `EmployeeLoader` interface defines how employee data is loaded from an `InputStream`.
+
+`TsvEmployeeLoader` implements this interface by reading the TSV content, extracting the required fields, and creating `Employee` objects.
+
+Invalid rows are skipped with warnings, while employees with an empty gender field are assigned `Unknown`.
+
+### Summary Calculation
+
+`EmployeeSummaryCalculator` processes the list of employees and calculates the number of employees belonging to each gender.
+
+The resulting counts are stored in an `EmployeeSummary` object.
+
+This keeps the calculation independent of the input source and output destination.
+
+### Output
+
+`EmployeeSummaryWriter` receives an `EmployeeSummary` and writes its contents to an `OutputStream`.
+
+The same writer can therefore send the results to the console or to a file without changing the calculation logic.
+
+### Application Coordination
+
+`Main` connects all the components:
+
+1. Selects the input source.
+2. Opens the input stream.
+3. Loads the employee data.
+4. Calculates the summary.
+5. Selects the output destination.
+6. Writes the results.
+
+It also handles input and configuration errors by displaying understandable error messages.
+
+## Error Handling
+
+The application considers several possible problems:
+
+- Missing or inaccessible local input files.
+- Invalid or inaccessible URLs.
+- Empty input files.
+- Malformed TSV rows.
+- Missing required columns.
+- Empty employee names.
+- Unsupported gender values.
+- Empty gender fields.
+
+Malformed rows and unsupported gender values are skipped with warnings. Empty gender fields are represented by `Unknown`, allowing the employee to remain in the summary.
+
+Input and output streams are managed using try-with-resources in `Main`, ensuring that resources are properly closed.
+
+## Verification
+
+The application can be verified using the following scenarios:
+
+- Reading employee data from a local TSV file.
+- Reading employee data from a URL.
+- Printing the summary to the console.
+- Saving the summary to a local file.
+- Processing an input file containing empty gender fields.
+- Skipping malformed rows and unsupported gender values.
+- Handling missing files and inaccessible URLs.
+- Processing an empty input file.
+- Confirming that changing the order of the input rows does not change the summary.
+- Confirming that the same input data produces the same summary regardless of its source.
+
+The current Maven configuration does not include an automated testing dependency. These scenarios can be checked by executing the application with different input files and destinations.
+
+## Kata Repetitions
+
+The repository contains three development branches representing the successive kata iterations:
+
+- **Iteration 1:** Initial implementation of the employee processing application, establishing the basic domain model and input/output structure.
+- **Iteration 2:** Second implementation, developed in the `iteration-2` branch, repeating the same kata scope.
+- **Iteration 3:** Third implementation, developed in the `iteration-3` branch, repeating the same kata scope.
+
+The `main` branch contains the consolidated implementation, including the separation of summary calculation from output writing and the improvements to data validation and error handling.
+
+## Explanatory Video
+
+**Video:** https://youtu.be/ha6qb0bAKgw
+
+The video explains the application's architecture, the use of `InputStream` and `OutputStream`, the different input sources and output destinations, and the responsibilities of the main components.
+
+Maximum duration: 7 minutes.
+
+## Repository
+
+**GitHub:** https://github.com/Galaxy-385/Kata2
