@@ -1,20 +1,18 @@
-
 package software.ulpgc;
 
 public enum Gender {
-    Male, Female;
+    Male, Female, Unknown;
 
-    public static Gender from(String s) {
-        if (s == null || s.isBlank()) {
-            throw new IllegalArgumentException("The Gender argument cannot be null or blank.");
+    public static Gender from(String value) {
+        if (value == null || value.isBlank()) {
+            return Unknown;
         }
 
         try {
-            return Gender.valueOf(s.trim());
+            return Gender.valueOf(value.trim());
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException(
-                    "Invalid Gender: " + s
-            );
+                    "Unsupported gender: " + value, e);
         }
     }
 }
